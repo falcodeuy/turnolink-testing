@@ -26,6 +26,7 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Embed                  | Funnel `/embed` → Reservas                    |
 | Multi-servicio         | Toggle múltiples → 2 variantes → panel        |
 | Cuponera               | Package multi-sesión → confirmación           |
+| Paquete exclusivo      | `@screen` replace regulares + block tras Atrás (`package-exclusive-cart`) |
 | Capacidad empleado     | Owner capacity-1: slot se llena               |
 
 ### Configuración (panel → efecto)
@@ -90,10 +91,7 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 - **Empresa:** las seis superficies, guards de empleado y servicio sin guardar,
   sucursal física/virtual, programación semanal y días especiales, recursos
   compartidos, salas con validación estricta y diagnóstico completo.
-- **Público:** productos soportados sin packs de créditos, búsqueda y vacío,
-  selección multi-sucursal y multi-profesional, información/términos, embed,
-  redirects protegidos, estados vacíos/errores, waitlist, disponibilidad
-  drop-in, paquete multi-sesión, membresía y previews específicos.
+- **Público:** productos soportados sin packs de créditos, búsqueda y vacío, selección multi-sucursal y multi-profesional, información/términos, embed, redirects protegidos, estados vacíos/errores, waitlist, disponibilidad drop-in, paquete multi-sesión (selección + carrito exclusivo), membresía y previews específicos.
 - **Responsive y accesibilidad:** overflow horizontal, márgenes, contención de
   diálogos, footer fijo sin solapar contenido, tabs/días/cards seleccionados,
   teclado y swipe en desktop y Pixel 5.
@@ -111,17 +109,73 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Smoke       | Public + professional cargan; portal shell |
 | Producción  | Read-only loads                            |
 
+## Catálogo público — combinaciones de selección
+
+Política de producto: `docs/system-behavior.md` (catálogo público). Implementación: `planCatalogVariantToggle` en `turnolink-web`.
+
+| Combinación | Capa | Dónde | Estado |
+| ----------- | ---- | ----- | ------ |
+| Multi off → un servicio normal avanza | `@journey` | `multi-service-booking` (flag off al restaurar) + flows appointment | Cubierto de paso |
+| Multi on → 2+ normales → panel | `@journey` | `multi-service-booking.spec.ts` | Cubierto |
+| Paquete solo → availability + book | `@screen` + `@journey` | `package-selection`, `package-booking` | Cubierto |
+| Normales → paquete: replace + aviso, no avanza | `@screen` | `package-exclusive-cart` | Cubierto |
+| Paquete en carrito → normal: block + aviso | `@screen` | `package-exclusive-cart` (vía Atrás) | Cubierto |
+| Paquete → otro paquete: replace + avanza | unit web | `planCatalogVariantToggle.test.ts` | Cubierto (sin E2E) |
+| Deseleccionar paquete (tap de nuevo) | unit web | idem | Cubierto (sin E2E) |
+| Company null: acumula, no auto-avanza | unit web + `useLayoutEffect` bootstrap | política `!== false` | Cubierto sin E2E dedicado |
+| Drop-in / membresía en catálogo unificado | `@screen` / `@journey` | studio + membership specs | Cubierto (otro workflow) |
+| Packs de créditos en catálogo público | — | fuera de producto | N/A |
+
+## Descuentos en citas (volumen + promo)
+
+Reglas: `docs/booking-discounts.md`. **No** viven en E2E todavía: la matemática y el stacking van a pytest; el nudge de volumen al unit de web. Studio no usa estos descuentos.
+
+### Backend (fuente de verdad del precio)
+
+| Caso | Archivo | Estado |
+| ---- | ------- | ------ |
+| Promo % reduce total y seña | `apps/schedules/tests_pricing.py` | Cubierto |
+| Promo case-insensitive | idem | Cubierto |
+| Volumen: mejor tramo `min_services` | idem | Cubierto |
+| Volumen no aplica con 1 variante | idem | Cubierto |
+| Tramo inactivo ignorado | idem | Cubierto |
+| Stacking volumen → luego promo | idem | Cubierto |
+| `exclude_from_volume_discount`: no cuenta ni recibe % | idem | Cubierto |
+| Carrito con excluidos: hace falta 2 elegibles | idem | Cubierto |
+| Solo excluidos → sin volumen | idem | Cubierto |
+| Config volumen: tiers + sync `excluded_service_ids` | `apps/marketing/tests/test_volume_discount.py` | Cubierto |
+
+### Web (unit)
+
+| Caso | Archivo | Estado |
+| ---- | ------- | ------ |
+| Copy/umbral del nudge de volumen | `volumeDiscountNudge.test.ts` | Cubierto |
+| Política carrito paquete (avisos structured) | `planCatalogVariantToggle.test.ts` | Cubierto |
+
+### E2E público (`booking-discounts` prepare)
+
+| Caso | Spec | Estado |
+| ---- | ---- | ------ |
+| Nudge progreso → aplicado con 2 elegibles | `booking-discounts.spec.ts` | Cubierto |
+| Excluido no cuenta hacia el nudge | idem | Cubierto |
+| Preview: breakdown volumen + aplicar código | idem | Cubierto (stacking UI) |
+| Landing `?discount=` aplica código | idem | Cubierto |
+| Panel Descuentos (form completo) | — | Pendiente (smoke menú sí) |
+| Volumen/promo **no** en drop-in/membresía | — | Fuera de alcance; no E2E |
+
 ## Aún no (o parcial)
 
-| Gap                                            | Nota                              |
-| ---------------------------------------------- | --------------------------------- |
-| Horarios → ventana de slots públicos           | Cubierto con intervalos 60/30 min |
-| Color de marca en botones públicos             | Theme/cache; panel `@screen` sí   |
-| Cancelación cliente vs `max_cancellation_time` | Preferir journey corto o API      |
-| Medios de pago / MP                            | `@integration`                    |
-| Recordatorios / WhatsApp                       | Entrega externa                   |
-| Calendar Google write/sync real                | Integración externa; read-only sí |
-| Waitlist promote                               | Después de factory cupo lleno     |
+| Gap | Nota |
+| --- | ---- |
+| Horarios → ventana de slots públicos | Cubierto con intervalos 60/30 min |
+| Color de marca en botones públicos | Theme/cache; panel `@screen` sí |
+| Cancelación cliente vs `max_cancellation_time` | Preferir journey corto o API |
+| Medios de pago / MP | `@integration` |
+| Recordatorios / WhatsApp | Entrega externa |
+| Calendar Google write/sync real | Integración externa; read-only sí |
+| Waitlist promote | Después de factory cupo lleno |
+| Panel Descuentos (CRUD tiers / excluidos) | Público cubierto; panel form pendiente |
+| Paquete → otro paquete / deselect en UI | Unit web; E2E opcional |
 
 ## Mobile (Pixel 5)
 

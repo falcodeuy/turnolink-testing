@@ -8,6 +8,8 @@ const SCREEN_BOOKING_ORDER = [
   'drop-in-availability',
   'membership-selection',
   'package-selection',
+  'package-exclusive-cart',
+  'booking-discounts',
   'preview-form-guards',
   'product-preview-summaries',
   'public-recovery-states',

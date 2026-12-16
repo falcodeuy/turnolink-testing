@@ -27,7 +27,7 @@ async function openRoster(page: Page): Promise<void> {
 
 async function selectClient(page: Page, client: Client): Promise<void> {
   const search = page.getByRole('textbox', {
-    name: 'Escribí al menos 2 letras…',
+    name: 'Seleccioná o buscá un cliente…',
   });
   await search.fill(client.name);
   await page

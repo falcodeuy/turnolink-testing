@@ -148,5 +148,5 @@ create service, create employee/branch, company config (datos básicos + reserva
 online + horarios), cancel / client / embed / multi-service / employee capacity
 journeys, production read-only, CLI.
 
-Next: calendar page, discounts, Medios de Pago / OAuth; CI deferred; controlled
-production writes later.
+Next: panel Descuentos `@screen`, Medios de Pago / OAuth; CI deferred;
+controlled production writes later. Público volume/promo: `booking-discounts`.
