@@ -63,11 +63,11 @@ test.describe('@screen public product booking previews', () => {
     await expect(page.getByText('E2E Pilates', { exact: true })).toBeVisible();
     await expect(page.getByText(/^\$\s*600$/)).toHaveCount(2);
     await expect(
-      page.getByText('Total a pagar en la cita', { exact: true }),
+      page.getByText('Total a pagar en el lugar', { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        'Pagarás al profesional al momento de tu cita.',
+        'Pagarás en el lugar al momento de tu reserva.',
         { exact: true },
       ),
     ).toBeVisible();

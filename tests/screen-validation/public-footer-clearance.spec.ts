@@ -81,7 +81,7 @@ test.describe('@screen public action footer clearance', () => {
 
     await expectContentAboveActionFooter(
       page,
-      page.getByText(/Pagarás al profesional al momento de tu cita/i),
+      page.getByText(/Pagarás en el lugar al momento de tu reserva/i),
       page.getByRole('button', { name: /confirmar|pagar/i }),
     );
   });
