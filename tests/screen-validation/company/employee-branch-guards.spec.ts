@@ -5,7 +5,7 @@ test.describe('@screen professional employee and branch guards', () => {
   test('guards unsaved employee tabs and required details', async ({
     loggedInProfessionalPage,
   }) => {
-    await openCompanyCreateModal(loggedInProfessionalPage, 'Equipo');
+    await openCompanyCreateModal(loggedInProfessionalPage, 'Personal');
 
     await expect(
       loggedInProfessionalPage.getByRole('heading', {

@@ -11,6 +11,14 @@ export type PublicBookingInput = {
   variantName?: string;
   variantNames?: string[];
   embed?: boolean;
+  employeeName?: string;
+  spaceName?: string;
+  promoCode?: string;
+  expectVolumeDiscount?: boolean;
+  expectNoVolumeDiscount?: boolean;
+  expectSpaceName?: string;
+  assertRoomCards?: boolean;
+  expectPayableTotal?: number;
 };
 
 export type PublicBookingResult = {
@@ -36,29 +44,89 @@ export function servicesBasePath(embed: boolean): string {
 export async function reachAppointmentAvailability(
   page: Page,
   serviceCard?: Locator,
+  input: Pick<
+    PublicBookingInput,
+    'employeeName' | 'spaceName' | 'assertRoomCards'
+  > = {},
 ): Promise<void> {
   const availabilityUrl = /\/services\/availability\/?$/;
   const employeesUrl = /\/services\/employees\/?$/;
-  const bookingStepUrl = /\/services\/(?:employees|availability)\/?$/;
+  const spacesUrl = /\/services\/spaces\/?$/;
+  const afterCatalogUrl = /\/services\/(?:employees|spaces|availability)\/?$/;
+  const afterEmployeesUrl = /\/services\/(?:spaces|availability)\/?$/;
 
-  if (!bookingStepUrl.test(new URL(page.url()).pathname)) {
+  if (!afterCatalogUrl.test(new URL(page.url()).pathname)) {
     if (serviceCard) {
-      await clickUntilUrl(page, serviceCard, bookingStepUrl);
+      await expect(
+        serviceCard
+          .or(
+            page.getByRole('heading', {
+              name: /Disponibilidad|Elegí tu sala|¿Con quién te vas a atender\?/,
+            }),
+          )
+          .first(),
+      ).toBeVisible({ timeout: 60_000 });
+      if (!afterCatalogUrl.test(new URL(page.url()).pathname)) {
+        if (await serviceCard.isVisible().catch(() => false)) {
+          await clickUntilUrl(page, serviceCard, afterCatalogUrl);
+        } else {
+          await page.waitForURL(afterCatalogUrl, { timeout: 60_000 });
+        }
+      }
     } else {
       const next = page.getByRole('button', {
         name: 'Siguiente',
         exact: true,
       });
       await expect(next).toBeEnabled({ timeout: 60_000 });
-      await clickUntilUrl(page, next, bookingStepUrl);
+      await clickUntilUrl(page, next, afterCatalogUrl);
     }
   }
 
   if (employeesUrl.test(new URL(page.url()).pathname)) {
-    const owner = page.getByRole('button', {
-      name: 'Seleccionar profesional E2E Owner',
+    const employeeName = input.employeeName ?? 'E2E Owner';
+    const employee = page.getByRole('button', {
+      name: `Seleccionar profesional ${employeeName}`,
     });
-    await clickUntilUrl(page, owner, availabilityUrl);
+    await clickUntilUrl(page, employee, afterEmployeesUrl);
+  }
+
+  if (input.spaceName || input.assertRoomCards) {
+    await expect(page).toHaveURL(spacesUrl, { timeout: 60_000 });
+  }
+
+  if (spacesUrl.test(new URL(page.url()).pathname)) {
+    if (input.assertRoomCards) {
+      await expect(
+        page.getByRole('heading', { name: 'Elegí tu sala' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Cualquiera disponible', exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: 'E2E Sala foto y texto',
+          exact: true,
+        }),
+      ).toContainText('Dos butacas y ventana al frente');
+      await expect(
+        page.getByRole('button', { name: 'E2E Sala solo foto', exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: 'E2E Sala solo texto',
+          exact: true,
+        }),
+      ).toContainText('Escritorio, sillas y lockers');
+      await expect(
+        page.getByRole('button', { name: 'E2E Sala simple', exact: true }),
+      ).toBeVisible();
+    }
+    const spaceButton = page.getByRole('button', {
+      name: input.spaceName ?? 'Cualquiera disponible',
+      exact: true,
+    });
+    await clickUntilUrl(page, spaceButton, availabilityUrl);
   }
 
   await expect(page).toHaveURL(availabilityUrl, { timeout: 60_000 });
@@ -83,6 +151,25 @@ export async function clickUntilUrl(
     page.waitForURL(expectedPath, { timeout: 60_000 }),
     control.click(),
   ]);
+}
+
+export async function clickPublicServiceIfCatalogVisible(
+  page: Page,
+  cardName = 'Servicio: 30 min',
+): Promise<void> {
+  const card = page.getByRole('button', { name: cardName, exact: true });
+  const funnelHeading = page.getByRole('heading', {
+    name: /Disponibilidad|Elegí tu sala|¿Con quién te vas a atender\?/,
+  });
+  await expect(
+    card
+      .or(funnelHeading)
+      .or(page.getByRole('alert').filter({ hasText: /No hay profesionales/ }))
+      .first(),
+  ).toBeVisible({ timeout: 60_000 });
+  if (await card.isVisible()) {
+    await card.click();
+  }
 }
 
 /** Search then click — survives a worker catalog polluted by create journeys. */

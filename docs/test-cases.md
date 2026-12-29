@@ -1,7 +1,13 @@
 # Casos de prueba E2E (simple)
 
-Mapa vivo de lo que cubre Playwright. Preferí la capa más barata que
-demuestre el comportamiento (`@screen` antes que `@journey`).
+Mapa vivo de lo que cubre Playwright. **Este archivo es el catálogo de
+auditoría**: al agregar o retirar un caso, actualizalo acá.
+
+Preferí la capa más barata que demuestre el comportamiento (`@screen`
+antes que `@journey`). En la matriz de reserva, usá el menor número de
+journeys que cubra cada flag en on/off y las combinaciones cruzadas; no
+armes el producto cartesiano. Cada spec corre en **Desktop Chrome** y
+**Mobile Chrome** (Pixel 5).
 
 ## Capas
 
@@ -20,11 +26,14 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 
 | Caso                   | Qué prueba                                    |
 | ---------------------- | --------------------------------------------- |
-| Book + ver en Reservas | Cliente reserva → aparece → se puede cancelar |
+| Book + ver en Reservas | Servicio único, sin salas, 1 pro, sin descuentos → panel → cancelar (`appointment`) |
 | Cancelar por estado    | Book → panel → Estado Cancelado               |
 | Cliente aparece        | Tras book, Clientes lista nombre/email/tel    |
 | Embed                  | Funnel `/embed` → Reservas                    |
 | Multi-servicio         | Toggle múltiples → 2 variantes → panel        |
+| Salas + pickers        | Config panel + reserva con 2 pros, salas, fotos/texto, recurso, promo (`appointment-rooms`) |
+| Pickers apagados       | Switch profesional/sala off → salta pasos → book |
+| Descuentos checkout    | Volumen+promo, volumen solo, volumen off → book |
 | Cuponera               | Package multi-sesión → confirmación           |
 | Paquete exclusivo      | `@screen` replace regulares + block tras Atrás (`package-exclusive-cart`) |
 | Capacidad empleado     | Owner capacity-1: slot se llena               |
@@ -34,7 +43,7 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Caso                     | Qué prueba                                                             |
 | ------------------------ | ---------------------------------------------------------------------- |
 | Datos básicos            | Descripción / web / Instagram → tab Información pública                |
-| Color de marca           | Campo persiste en Datos básicos (`@screen`; reflejo público pendiente) |
+| Color de marca           | Persiste en Personalización (`@screen`; reflejo público pendiente)     |
 | Horarios                 | Lunes apertura/cierre persiste (panel)                                 |
 | Intervalo (panel)        | “Habilitar reservas cada” guarda y restaura                            |
 | Intervalo → slots        | 1 hora → solo `:00`; 30 min → aparece `:30` en agenda pública          |
@@ -42,6 +51,7 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Pendiente confirmación   | Modo pendiente → `paymentStatus=pending` (no “¡Reserva confirmada!”)   |
 | Cancelación anticipación | Mutar a 72h → restaura default 24h                                     |
 | Selección empleados      | Toggle on; con 1 pro en servicio → `/availability` (sin `/employees`)  |
+| Selección de sala        | Cubierto en journey salas + pickers (on) y pickers apagados (off)      |
 | Multi-servicio           | Ya cubierto en journey multi-servicio                                  |
 
 ### Empresa (CRUD)
@@ -52,7 +62,7 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Empleado           | Crear Manager → lista + detalle                               |
 | Sucursal           | Virtual, edición, cancelación y reactivación                  |
 | Recurso compartido | Alta/edición, vacío y error diferenciados                     |
-| Sala               | Alta/edición, capacidad válida/inválida, vacío y error        |
+| Sala               | Alta/edición, horario, capacidad válida/inválida, vacío y error |
 | Diagnóstico        | Filtros, disponible/no disponible, loading, error y reintento |
 
 ### Onboarding
@@ -109,6 +119,39 @@ demuestre el comportamiento (`@screen` antes que `@journey`).
 | Smoke       | Public + professional cargan; portal shell |
 | Producción  | Read-only loads                            |
 
+## Matriz de reserva pública (config + flujo completo)
+
+Auditoría de cobertura. Cada fila está **on y off** en alguno de los
+journeys de abajo; no hay un spec por combinación.
+
+| Flag | Off | On |
+| ---- | --- | -- |
+| Servicio único | `booking-discounts-checkout` (2 servicios) | `book-and-see-in-panel` |
+| Salas en la reserva | `book-and-see-in-panel` | `appointment-rooms-booking` |
+| Switch selección de sala | pickers apagados (asigna sola) | pickers on (elige sala) |
+| Un profesional | `book-and-see-in-panel` | — |
+| Más de un profesional | — | `appointment-rooms-booking` |
+| Switch selección de profesional | pickers apagados | pickers on |
+| Recurso compartido | `book-and-see-in-panel` | salas + checkout descuentos |
+| Foto en sala | `E2E Sala solo texto` / `E2E Sala simple` | `E2E Sala foto y texto` / `E2E Sala solo foto` |
+| Descripción en sala | salas sin texto | salas con texto |
+| Descuento general / volumen activo | checkout `volume off` + baseline | checkout volumen on |
+| Código de descuento | baseline + volumen sin promo | salas (promo sola) + checkout volumen+promo |
+| Descuento por volumen aplicado | 1 servicio o volumen off | checkout 2 servicios |
+
+Journeys (siempre desktop + Pixel 5):
+
+| Spec | Prepare | Cubre |
+| ---- | ------- | ----- |
+| `tests/journeys/book-and-see-in-panel.spec.ts` | `appointment` | Único, sin salas, 1 pro, sin recurso, sin descuentos |
+| `tests/journeys/appointment-rooms-booking.spec.ts` | `appointment-rooms` | Config salas/recurso/switches → book; pickers off |
+| `tests/journeys/booking-discounts-checkout.spec.ts` | `booking-discounts` | Panel códigos/volumen → checkout con/sin volumen y promo |
+| `tests/screen-validation/booking/booking-discounts.spec.ts` | `booking-discounts` | Nudge, excluido, preview, `?discount=` (sin confirmar) |
+
+`appointment` deja el catálogo en un servicio público, sin salas ni
+descuentos activos. `appointment-rooms` arma 4 salas (foto/texto on/off),
+2 profesionales y un recurso compartido.
+
 ## Catálogo público — combinaciones de selección
 
 Política de producto: `docs/system-behavior.md` (catálogo público). Implementación: `planCatalogVariantToggle` en `turnolink-web`.
@@ -128,7 +171,7 @@ Política de producto: `docs/system-behavior.md` (catálogo público). Implement
 
 ## Descuentos en citas (volumen + promo)
 
-Reglas: `docs/booking-discounts.md`. **No** viven en E2E todavía: la matemática y el stacking van a pytest; el nudge de volumen al unit de web. Studio no usa estos descuentos.
+Reglas: `docs/booking-discounts.md`. Matemática y stacking: pytest. Nudge: unit web + `@screen`. Checkout completo: journeys de la matriz. Studio no usa estos descuentos. En producto, el descuento general sobre servicios es el switch **Descuento activo** de volumen.
 
 ### Backend (fuente de verdad del precio)
 
@@ -160,7 +203,11 @@ Reglas: `docs/booking-discounts.md`. **No** viven en E2E todavía: la matemátic
 | Excluido no cuenta hacia el nudge | idem | Cubierto |
 | Preview: breakdown volumen + aplicar código | idem | Cubierto (stacking UI) |
 | Landing `?discount=` aplica código | idem | Cubierto |
-| Panel Descuentos (form completo) | — | Pendiente (smoke menú sí) |
+| Checkout volumen + promo → panel | `booking-discounts-checkout.spec.ts` | Cubierto |
+| Checkout volumen sin promo → panel | idem | Cubierto |
+| Checkout con volumen apagado → panel | idem | Cubierto |
+| Promo sola (1 servicio) + book | `appointment-rooms-booking.spec.ts` | Cubierto |
+| Panel Descuentos (activar volumen / ver código) | checkout + rooms journeys | Cubierto (CRUD de tramos sigue smoke) |
 | Volumen/promo **no** en drop-in/membresía | — | Fuera de alcance; no E2E |
 
 ## Aún no (o parcial)
@@ -174,8 +221,9 @@ Reglas: `docs/booking-discounts.md`. **No** viven en E2E todavía: la matemátic
 | Recordatorios / WhatsApp | Entrega externa |
 | Calendar Google write/sync real | Integración externa; read-only sí |
 | Waitlist promote | Después de factory cupo lleno |
-| Panel Descuentos (CRUD tiers / excluidos) | Público cubierto; panel form pendiente |
+| Panel Descuentos (CRUD tiers / excluidos) | Activar/ver cubierto; alta/edición de tramos no |
 | Paquete → otro paquete / deselect en UI | Unit web; E2E opcional |
+| Reserva periódica pública | Backend + helper; sin journey E2E todavía |
 
 ## Mobile (Pixel 5)
 

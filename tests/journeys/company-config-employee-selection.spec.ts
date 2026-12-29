@@ -1,10 +1,12 @@
 import { expect, test } from '../../fixtures/e2e';
 import { apps } from '../../src/apps';
 import { e2eCompanySlug } from '../../src/booking';
+import { reachAppointmentAvailability } from '../../src/bookingCore';
 import {
   expectCompanyBasicDataInPanel,
   updateCompanyBasicDataInPanel,
 } from '../../src/companyConfig';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 import { dismissNextjsPortalIfPresent } from '../../src/overlays';
 
 test.describe('@journey company config employee selection', () => {
@@ -12,7 +14,9 @@ test.describe('@journey company config employee selection', () => {
     createRecordedContext,
     loggedInProfessionalPage,
     localWrites: _localWrites,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     try {
       await updateCompanyBasicDataInPanel(loggedInProfessionalPage, {
         showEmployeeSelection: false,
@@ -23,6 +27,9 @@ test.describe('@journey company config employee selection', () => {
       await updateCompanyBasicDataInPanel(loggedInProfessionalPage, {
         showEmployeeSelection: true,
       });
+      await expectCompanyBasicDataInPanel(loggedInProfessionalPage, {
+        showEmployeeSelection: true,
+      });
 
       const publicContext = await createRecordedContext();
       const publicPage = await publicContext.newPage();
@@ -30,21 +37,19 @@ test.describe('@journey company config employee selection', () => {
         waitUntil: 'domcontentloaded',
       });
       await dismissNextjsPortalIfPresent(publicPage);
-      await expect(publicPage.getByText('30 min', { exact: true })).toBeVisible(
-        {
-          timeout: 60_000,
-        },
+      await reachAppointmentAvailability(
+        publicPage,
+        publicPage
+          .getByRole('button')
+          .filter({ has: publicPage.getByText('30 min', { exact: true }) })
+          .first(),
       );
-      await publicPage.getByText('30 min', { exact: true }).click();
-      await expect(publicPage).toHaveURL(/\/services\/availability\/?$/, {
-        timeout: 60_000,
-      });
       await expect(
         publicPage.getByRole('heading', { name: /disponibilidad/i }),
       ).toBeVisible();
     } finally {
       await updateCompanyBasicDataInPanel(loggedInProfessionalPage, {
-        showEmployeeSelection: true,
+        showEmployeeSelection: false,
       });
     }
   });

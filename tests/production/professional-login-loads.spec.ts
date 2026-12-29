@@ -17,7 +17,7 @@ test.describe('@production @smoke professional web (read-only)', () => {
     await expect(
       page.getByRole('heading', { name: /inicia sesión/i }),
     ).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator('#email')).toBeVisible();
+    await expect(page.locator('#identifier')).toBeVisible();
     await expect(page.locator('#password')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ingresar' })).toBeVisible();
   });

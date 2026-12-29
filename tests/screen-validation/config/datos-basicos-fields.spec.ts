@@ -14,6 +14,9 @@ test.describe('@screen configuration datos básicos fields', () => {
       recordedPage.getByRole('tab', { name: 'Datos básicos', exact: true }),
     ).toBeVisible();
     await expect(
+      recordedPage.getByRole('tab', { name: 'Personalización', exact: true }),
+    ).toBeVisible();
+    await expect(
       recordedPage.getByRole('tab', { name: 'Horarios', exact: true }),
     ).toBeVisible();
     await expect(

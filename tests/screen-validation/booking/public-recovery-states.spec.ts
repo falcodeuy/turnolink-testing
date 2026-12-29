@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../../../fixtures/e2e';
-import { selectFirstAvailableDay } from '../../../src/booking';
+import {
+  clickPublicServiceIfCatalogVisible,
+  selectFirstAvailableDay,
+} from '../../../src/booking';
 import { prepareE2eScenarioForSlug } from '../../../src/djangoManage';
 import {
   continuePackageSessions,
@@ -47,14 +50,17 @@ async function mockPreCheckoutConflict(
 test.describe('@screen public booking recovery states', () => {
   test('explains an appointment day with no available times', async ({
     recordedPage: page,
+    localWrites: _localWrites,
     seededCompany: _seededCompany,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     await mockEmptyDayAvailability(page);
     await openPublicServicesMidpoint(page);
-    await page.getByRole('button', { name: 'Servicio: 30 min' }).click();
+    await clickPublicServiceIfCatalogVisible(page);
 
     await expect(page).toHaveURL(
-      /\/services\/(?:employees|availability)\/?$/,
+      /\/services\/(?:employees|spaces|availability)\/?$/,
       { timeout: 60_000 },
     );
     if (/\/services\/employees\/?$/.test(page.url())) {
@@ -103,13 +109,16 @@ test.describe('@screen public booking recovery states', () => {
 
   test('offers another service when no professional is eligible', async ({
     recordedPage: page,
+    localWrites: _localWrites,
     seededCompany: _seededCompany,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     await page.route('**/schedules/employees/', async (route) => {
       await route.fulfill({ json: { employees: [] } });
     });
     await openPublicServicesMidpoint(page);
-    await page.getByRole('button', { name: 'Servicio: 30 min' }).click();
+    await clickPublicServiceIfCatalogVisible(page);
 
     const message =
       'No hay profesionales disponibles para este servicio en la sucursal seleccionada.';

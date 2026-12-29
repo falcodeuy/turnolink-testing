@@ -12,6 +12,12 @@ test.describe('@screen configuration reservas online fields', () => {
       page.getByRole('heading', { name: 'Habilitar reservas cada' }),
     ).toBeVisible();
     await expect(
+      page.getByRole('heading', { name: 'Límite para reservar' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Límite para reservas periódicas' }),
+    ).toBeVisible();
+    await expect(
       page.getByRole('heading', { name: 'Cancelación de reservas' }),
     ).toBeVisible();
     await expect(

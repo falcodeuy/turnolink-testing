@@ -17,7 +17,7 @@ export type CreateCompanyBranchOptions = {
 
 async function companyTabReady(
   page: Page,
-  tabName: 'Sucursales' | 'Equipo',
+  tabName: 'Sucursales' | 'Personal',
 ): Promise<boolean> {
   const onServicios = await page
     .locator('#search-service')
@@ -38,7 +38,7 @@ async function companyTabReady(
 
 async function selectCompanyTab(
   page: Page,
-  tabName: 'Sucursales' | 'Equipo',
+  tabName: 'Sucursales' | 'Personal',
 ): Promise<void> {
   // "Agregar nuevo" is shared across Empresa tabs — do not use it as ready signal.
   const tab = page.getByRole('tab', { name: tabName, exact: true });
@@ -110,7 +110,7 @@ export async function expectBranchInCompanyPanel(
 
 /**
  * Assert a newly created branch appears as an assignable option when
- * creating an employee (effect of Sucursales → Equipo).
+ * creating an employee (effect of Sucursales → Personal).
  */
 export async function expectBranchSelectableForNewEmployee(
   page: Page,
@@ -123,7 +123,7 @@ export async function expectBranchSelectableForNewEmployee(
     timeout: 60_000,
   });
 
-  await selectCompanyTab(page, 'Equipo');
+  await selectCompanyTab(page, 'Personal');
   await expect(page.getByRole('button', { name: 'Agregar nuevo' })).toBeVisible(
     {
       timeout: 30_000,

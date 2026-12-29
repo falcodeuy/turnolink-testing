@@ -11,6 +11,7 @@ export {
   selectFirstOpenClassSlot,
 } from './bookingAvailability';
 export {
+  clickPublicServiceIfCatalogVisible,
   clickUntilUrl,
   e2eCompanySlug,
   reachAppointmentAvailability,

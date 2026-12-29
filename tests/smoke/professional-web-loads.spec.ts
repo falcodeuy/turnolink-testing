@@ -13,8 +13,8 @@ test('@smoke professional web loads login', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: /inicia sesión/i }),
   ).toBeVisible();
-  await expect(page.locator('#email')).toBeVisible();
-  await expect(page.locator('#email')).toHaveAttribute('type', 'email');
+  await expect(page.locator('#identifier')).toBeVisible();
+  await expect(page.locator('#identifier')).toHaveAttribute('type', 'text');
   await expect(page.locator('#password')).toBeVisible();
   await expect(page.locator('#password')).toHaveAttribute('type', 'password');
   const submit = page.getByRole('button', { name: 'Ingresar' });

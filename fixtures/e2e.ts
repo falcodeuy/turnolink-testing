@@ -12,6 +12,7 @@ import {
   e2eFactory,
   type E2eFactoryName,
 } from '../src/e2eRun';
+import { prepareE2eScenarioForSlug } from '../src/djangoManage';
 import { buildRunId } from '../src/e2eRunId';
 import {
   hasProfessionalCredentials,
@@ -86,6 +87,7 @@ type E2eFixtures = {
    * Always tears down leases even when the test fails.
    */
   e2e: E2eApi;
+  restoreAppointmentCatalog: void;
 };
 
 type E2eWorkerFixtures = {
@@ -106,6 +108,17 @@ export const test = base.extend<E2eFixtures, E2eWorkerFixtures>({
     setActiveWorkerCompany(_workerCompany);
     await use(_workerCompany);
   },
+
+  restoreAppointmentCatalog: [
+    async ({ workerCompany }, use) => {
+      await use();
+      if (env.targetEnv === 'production') {
+        return;
+      }
+      prepareE2eScenarioForSlug('appointment', workerCompany.slug);
+    },
+    { auto: true },
+  ],
 
   e2e: async ({ workerCompany }, use, testInfo) => {
     const runId = buildRunId(testInfo);

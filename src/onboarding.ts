@@ -137,7 +137,7 @@ export async function fillOnboardingProfile(
   await expect(page).toHaveURL(/\/company\/profile/, { timeout: 60_000 });
   await expect(
     page.getByRole('heading', { name: /configura el perfil de tu negocio/i }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 60_000 });
   await dismissHelpModalIfPresent(page);
 
   const nameField = page.getByRole('textbox', {
@@ -368,6 +368,9 @@ export async function expectOnboardingDashboard(
   options: { businessMode?: BusinessMode } = {},
 ): Promise<void> {
   const businessMode = options.businessMode ?? 'appointments';
+  await expect(
+    page.getByRole('heading', { name: 'Agenda de hoy' }),
+  ).toBeVisible({ timeout: 60_000 });
   await dismissReferralNudgeIfPresent(page);
   // Mobile/tablet: sidebar links live in the drawer behind the menu button.
   await openProfessionalMobileNavIfNeeded(page);

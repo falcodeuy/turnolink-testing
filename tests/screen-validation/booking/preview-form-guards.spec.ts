@@ -27,15 +27,15 @@ test.describe('@screen @validation booking preview form guards', () => {
     await expect(name).toHaveAttribute('required', '');
     await expect(phone).toHaveAttribute('required', '');
     await expect(email).not.toHaveAttribute('required', '');
-    await expect(confirm).toBeVisible();
-    await expect(confirm).toBeDisabled();
+    let checkoutRequests = 0;
+    recordedPage.on('request', (request) => {
+      if (request.method() === 'POST' && /\/checkout\/?$/.test(request.url())) {
+        checkoutRequests += 1;
+      }
+    });
 
-    await name.focus();
-    await name.blur();
-    await phone.focus();
-    await phone.blur();
-    await email.focus();
-    await email.blur();
+    await confirm.click();
+    await expect(name).toBeFocused();
     await expect(
       recordedPage.getByText('Este campo es requerido', { exact: true }),
     ).toHaveCount(2);
@@ -46,19 +46,23 @@ test.describe('@screen @validation booking preview form guards', () => {
     await expect(
       recordedPage.getByText('Ingresá nombre y apellido', { exact: true }),
     ).toBeVisible();
-    await expect(confirm).toBeDisabled();
+    await confirm.click();
+    await expect(name).toBeFocused();
 
     await name.fill('Ana Pérez');
-    await expect(confirm).toBeEnabled();
 
     await email.fill('email-invalido');
     await email.blur();
     await expect(
       recordedPage.getByText('Ingresá un email válido', { exact: true }),
     ).toBeVisible();
-    await expect(confirm).toBeDisabled();
+    await confirm.click();
+    await expect(email).toBeFocused();
+    expect(checkoutRequests).toBe(0);
 
     await email.fill('ana@example.test');
-    await expect(confirm).toBeEnabled();
+    await expect(
+      recordedPage.getByText('Ingresá un email válido', { exact: true }),
+    ).toHaveCount(0);
   });
 });

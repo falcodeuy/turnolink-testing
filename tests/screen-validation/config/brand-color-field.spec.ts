@@ -5,7 +5,7 @@ import {
 } from '../../../src/companyConfig';
 
 test.describe('@screen configuration brand color field', () => {
-  test('Color de marca guarda y se ve al recargar Datos básicos', async ({
+  test('Color de marca guarda y se ve al recargar Personalización', async ({
     loggedInProfessionalPage,
     localWrites: _localWrites,
   }) => {

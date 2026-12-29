@@ -14,7 +14,6 @@ import { assertNotProductionWriteContext } from './safety';
 export type OnlineBookingSettings = {
   intervalLabel?: string;
   multipleServices?: boolean;
-  notifyClientsEmail?: boolean;
   scheduleTypeLabel?:
     | 'Los turnos se confirman automáticamente'
     | 'Pendiente de confirmación';
@@ -101,17 +100,6 @@ export async function updateOnlineBookingSettingsInPanel(
     await expect(toggle).toBeChecked({
       checked: settings.multipleServices,
     });
-  }
-
-  if (settings.notifyClientsEmail !== undefined) {
-    const emailNotif = page.getByRole('checkbox', {
-      name: /Notificaciones por email/i,
-    });
-    if (settings.notifyClientsEmail) {
-      await emailNotif.check();
-    } else {
-      await emailNotif.uncheck();
-    }
   }
 
   if (settings.termsAndConditions !== undefined) {

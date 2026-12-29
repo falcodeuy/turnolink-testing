@@ -6,7 +6,7 @@ import { clickTabUntilReady } from './tabs';
 
 export const companyTabNames = [
   'Servicios',
-  'Equipo',
+  'Personal',
   'Sucursales',
   'Recursos compartidos',
   'Salas',
@@ -41,7 +41,7 @@ async function companyTabReady(
         .getByRole('searchbox', { name: 'Buscar servicio' })
         .isVisible()
         .catch(() => false);
-    case 'Equipo':
+    case 'Personal':
       return page
         .getByText('E2E Owner', { exact: true })
         .isVisible()
@@ -86,7 +86,7 @@ export async function selectCompanyTab(
 
 export async function openCompanyCreateModal(
   page: Page,
-  tabName: 'Equipo' | 'Sucursales' | 'Recursos compartidos',
+  tabName: 'Personal' | 'Sucursales' | 'Recursos compartidos',
 ): Promise<void> {
   await openCompanyScreen(page);
   await selectCompanyTab(page, tabName);
@@ -124,11 +124,9 @@ export async function openSeededCompanyServiceEdit(page: Page): Promise<void> {
   await expect(category).toBeVisible({ timeout: 30_000 });
   await category.click();
 
-  await expect(page.getByText('E2E Service', { exact: true })).toBeVisible({
-    timeout: 30_000,
-  });
   await page
-    .getByRole('link', { name: 'Editar servicio E2E Service', exact: true })
+    .getByRole('button', { name: 'Editar servicio E2E Service', exact: true })
+    .getByText('E2E Service', { exact: true })
     .click();
 
   await expect(page).toHaveURL(/\/portal\/my-company\/services\?id=\d+/);

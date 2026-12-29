@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/e2e';
 import { reachAppointmentAvailability } from '../../src/booking';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 import { openPublicServicesMidpoint } from '../../src/screenMidpoints';
 
 test.describe('@screen public selection semantics', () => {
@@ -21,7 +22,9 @@ test.describe('@screen public selection semantics', () => {
     await expect(services).toHaveAttribute('aria-selected', 'false');
 
     await services.click();
-    await expect(page).toHaveURL(/\/services\/?$/);
+    await expect(page).toHaveURL(
+      /\/services(?:\/(?:employees|spaces|availability))?\/?$/,
+    );
     await expect(services).toHaveAttribute('aria-selected', 'true');
     await expect(information).toHaveAttribute('aria-selected', 'false');
   });
@@ -29,7 +32,9 @@ test.describe('@screen public selection semantics', () => {
   test('selects an available appointment day from the keyboard', async ({
     recordedPage: page,
     seededCompany: _seededCompany,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     await openPublicServicesMidpoint(page);
     await reachAppointmentAvailability(
       page,

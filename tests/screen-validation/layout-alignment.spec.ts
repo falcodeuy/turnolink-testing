@@ -165,7 +165,7 @@ test.describe('@screen responsive layout alignment', () => {
     seededProfessional: _seededProfessional,
   }) => {
     for (const tab of [
-      'Equipo',
+      'Personal',
       'Sucursales',
       'Recursos compartidos',
     ] as const) {
@@ -176,7 +176,7 @@ test.describe('@screen responsive layout alignment', () => {
 
     await openCompanyScreen(page);
     await selectCompanyTab(page, 'Salas');
-    await page.getByRole('button', { name: 'Nueva sala' }).click();
+    await page.getByRole('button', { name: 'Agregar sala' }).click();
     await expectDialogContained(page);
     await closeDialog(page);
   });

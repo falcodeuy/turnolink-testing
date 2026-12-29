@@ -11,11 +11,14 @@ type Room = {
   description: string;
   capacity: number;
   is_active: boolean;
+  start_time: string;
+  end_time: string;
+  slot_step: number;
 };
 
 const emptyRoomsMessage =
-  'No hay salas. Creálas solo si querés limitar turnos o clases por box/sala (ej. Reformer 1, Box A).';
-const loadRoomsError = 'No se pudieron cargar las salas.';
+  'Agregá salas solo si algún servicio usa un lugar fijo.';
+const loadRoomsError = 'No se pudo cargar la lista.';
 const capacityValidationMessage =
   'El aforo debe ser un número entero mayor o igual a 1.';
 
@@ -25,6 +28,9 @@ const createdRoom: Room = {
   description: 'Created by an intercepted request',
   capacity: 4,
   is_active: true,
+  start_time: '08:30:00',
+  end_time: '22:30:00',
+  slot_step: 60,
 };
 
 const editedRoom: Room = {
@@ -99,11 +105,11 @@ test.describe('@screen professional room mutable states', () => {
     const search = loggedInProfessionalPage.getByPlaceholder('Buscar sala');
     await search.fill('sala-inexistente-e2e');
     await expect(
-      loggedInProfessionalPage.getByText(/No hay salas/i),
+      loggedInProfessionalPage.getByText('Sin resultados.', { exact: true }),
     ).toBeVisible();
     await search.fill('');
     await loggedInProfessionalPage
-      .getByRole('button', { name: 'Nueva sala', exact: true })
+      .getByRole('button', { name: 'Agregar sala', exact: true })
       .click();
 
     const name = loggedInProfessionalPage.getByRole('textbox', {
@@ -149,23 +155,29 @@ test.describe('@screen professional room mutable states', () => {
 
     await capacity.fill(String(createdRoom.capacity));
     await expect(save).toBeEnabled();
+    await loggedInProfessionalPage.locator('#spaceStartTime').fill('08:30');
+    await loggedInProfessionalPage.locator('#spaceEndTime').fill('22:30');
+    await loggedInProfessionalPage
+      .getByRole('heading', { name: 'Nueva sala' })
+      .locator('xpath=following::div[@role="combobox"][1]')
+      .click();
+    await loggedInProfessionalPage
+      .getByRole('option', { name: '1h', exact: true })
+      .click();
     await save.click();
 
     let row = loggedInProfessionalPage
-      .getByRole('row')
+      .getByRole('link')
       .filter({ hasText: createdRoom.name });
     await expect(row).toContainText(String(createdRoom.capacity));
-    await expect(row).toContainText('Activa');
+    await expect(row).toContainText('08:30 a 22:30 · cada 1h');
+    await expect(row.getByRole('checkbox')).toBeChecked();
     expect(state.writes).toHaveLength(1);
     expect(state.writes[0].method()).toBe('POST');
     expect(state.writes[0].postData()).toContain(createdRoom.name);
+    expect(state.writes[0].postData()).toMatch(/name="slot_step"\s+60/);
 
-    await row
-      .getByRole('button', {
-        name: `Editar ${createdRoom.name}`,
-        exact: true,
-      })
-      .click();
+    await row.getByText(createdRoom.name, { exact: true }).click();
     await expect(
       loggedInProfessionalPage.getByRole('heading', {
         name: 'Editar sala',
@@ -178,10 +190,10 @@ test.describe('@screen professional room mutable states', () => {
     await save.click();
 
     row = loggedInProfessionalPage
-      .getByRole('row')
+      .getByRole('link')
       .filter({ hasText: editedRoom.name });
     await expect(row).toContainText(String(editedRoom.capacity));
-    await expect(row).toContainText('Activa');
+    await expect(row.getByRole('checkbox')).toBeChecked();
     expect(state.writes).toHaveLength(2);
     expect(state.writes[1].method()).toBe('PATCH');
     expect(state.writes[1].postData()).toContain(editedRoom.name);

@@ -13,7 +13,7 @@ export function isMobileProject(testInfoProjectName: string): boolean {
 export async function openProfessionalMobileNavIfNeeded(
   page: Page,
 ): Promise<void> {
-  const menu = page.getByRole('button', { name: 'menu', exact: true });
+  const menu = page.getByRole('button', { name: 'Abrir menú', exact: true });
   if ((await menu.count()) === 0) return;
   if (!(await menu.isVisible().catch(() => false))) return;
   await menu.click();
@@ -28,7 +28,7 @@ export async function openProfessionalMobileNavIfNeeded(
 export async function closeProfessionalMobileNavIfOpen(
   page: Page,
 ): Promise<void> {
-  const menu = page.getByRole('button', { name: 'menu', exact: true });
+  const menu = page.getByRole('button', { name: 'Abrir menú', exact: true });
   if ((await menu.count()) === 0) return;
   await page.keyboard.press('Escape').catch(() => undefined);
 }
