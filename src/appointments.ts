@@ -10,6 +10,7 @@ import { assertNotProductionWriteContext } from './safety';
 export async function expectAppointmentInProfessionalPanel(
   page: Page,
   clientName: string,
+  expected?: { employeeName?: string; spaceName?: string; price?: number },
 ): Promise<void> {
   await loginProfessionalViaApi(page);
   await page.goto(`${apps.professional()}/portal/appointments`, {
@@ -24,13 +25,24 @@ export async function expectAppointmentInProfessionalPanel(
   await expect(
     page.getByRole('table', { name: 'appointments-table' }),
   ).toBeVisible();
-  await expect(
-    page
-      .getByRole('row', {
-        name: new RegExp(escapeRegExp(clientName), 'i'),
-      })
-      .filter({ has: page.getByText('Confirmado', { exact: true }) }),
-  ).toBeVisible({ timeout: 30_000 });
+  const row = appointmentLink(page, clientName, 'Confirmado');
+  await expect(row).toBeVisible({
+    timeout: 30_000,
+  });
+  if (expected?.employeeName) {
+    await expect(row.getByText(expected.employeeName)).toBeVisible();
+  }
+  if (expected?.price != null) {
+    await expect(
+      row.getByText(new RegExp(`\\$\\s*${expected.price}\\b`)),
+    ).toBeVisible();
+  }
+  if (expected?.spaceName) {
+    await row.click();
+    await expect(page.getByText(expected.spaceName, { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+  }
 }
 
 /**
@@ -51,11 +63,9 @@ export async function cancelAppointmentInProfessionalPanel(
   });
 
   await page.locator('#search').fill(clientName);
-  const row = page.getByRole('row', {
-    name: new RegExp(escapeRegExp(clientName), 'i'),
-  }).filter({ has: page.getByText('Confirmado', { exact: true }) });
+  const row = appointmentLink(page, clientName, 'Confirmado');
   await expect(row).toBeVisible({ timeout: 30_000 });
-  await row.getByRole('link').first().click();
+  await row.click();
 
   await expect(page).toHaveURL(/\/portal\/appointments\/\d+\/notes\/?/, {
     timeout: 60_000,
@@ -98,12 +108,20 @@ export async function cancelAppointmentInProfessionalPanel(
     timeout: 60_000,
   });
   await page.locator('#search').fill(clientName);
-  const cancelledRow = page.getByRole('row', {
-    name: new RegExp(escapeRegExp(clientName), 'i'),
-  }).filter({ has: page.getByText('Cancelado', { exact: true }) });
+  const cancelledRow = appointmentLink(page, clientName, 'Cancelado');
   await expect(cancelledRow).toBeVisible({ timeout: 30_000 });
   await expect(cancelledRow.getByText('Cancelado', { exact: true })).toBeVisible({
     timeout: 30_000,
+  });
+}
+
+function appointmentLink(
+  page: Page,
+  clientName: string,
+  status: 'Confirmado' | 'Cancelado',
+) {
+  return page.getByRole('link', {
+    name: new RegExp(`${escapeRegExp(clientName)}.*${status}`, 'i'),
   });
 }
 

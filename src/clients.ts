@@ -26,7 +26,7 @@ export async function expectClientInProfessionalPanel(
   });
 
   await page.locator('#search').fill(options.name);
-  const row = page.getByRole('row', {
+  const row = page.getByRole('link', {
     name: new RegExp(escapeRegExp(options.name), 'i'),
   });
   await expect(row).toBeVisible({ timeout: 30_000 });

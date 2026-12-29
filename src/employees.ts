@@ -28,7 +28,7 @@ export type ExpectEmployeeDetailsOptions = {
   notifyWhatsApp?: boolean;
 };
 
-async function equipoTabReady(page: Page): Promise<boolean> {
+async function personalTabReady(page: Page): Promise<boolean> {
   const onServicios = await page
     .locator('#search-service')
     .isVisible()
@@ -40,7 +40,7 @@ async function equipoTabReady(page: Page): Promise<boolean> {
     .catch(() => false);
 }
 
-async function gotoCompanyEquipo(page: Page): Promise<void> {
+async function gotoCompanyPersonal(page: Page): Promise<void> {
   await page.goto(`${apps.professional()}/portal/my-company`, {
     waitUntil: 'domcontentloaded',
   });
@@ -48,31 +48,28 @@ async function gotoCompanyEquipo(page: Page): Promise<void> {
     timeout: 60_000,
   });
   // "Agregar nuevo" is shared across Empresa tabs — do not use it as ready signal.
-  const tab = page.getByRole('tab', { name: 'Equipo', exact: true });
-  await clickTabUntilReady(page, tab, () => equipoTabReady(page));
+  const tab = page.getByRole('tab', { name: 'Personal', exact: true });
+  await clickTabUntilReady(page, tab, () => personalTabReady(page));
   await expect(
     page.getByRole('button', { name: 'Agregar nuevo', exact: true }),
   ).toBeVisible({ timeout: 30_000 });
 }
 
-/** First icon button on the employee row opens the edit modal. */
 async function openEmployeeEditRow(
   page: Page,
   employeeName: string,
 ): Promise<void> {
-  const row = page
-    .locator('div')
-    .filter({ has: page.getByText(employeeName, { exact: true }) })
-    .filter({ has: page.getByRole('button') })
-    .last();
-  await row.getByRole('button').first().click();
+  await page
+    .getByRole('button', { name: `Editar ${employeeName}`, exact: true })
+    .getByText(employeeName, { exact: true })
+    .click();
   await expect(
     page.getByRole('heading', { name: 'Detalles del personal' }),
   ).toBeVisible({ timeout: 30_000 });
 }
 
 /**
- * Create a company employee from Empresa → Equipo → Agregar nuevo.
+ * Create a company employee from Empresa → Personal → Agregar nuevo.
  */
 export async function createCompanyEmployeeInPanel(
   page: Page,
@@ -86,7 +83,7 @@ export async function createCompanyEmployeeInPanel(
   const capacity = options.capacity ?? '1';
 
   await loginProfessionalViaApi(page);
-  await gotoCompanyEquipo(page);
+  await gotoCompanyPersonal(page);
 
   await page.getByRole('button', { name: 'Agregar nuevo' }).click();
   await expect(
@@ -153,12 +150,12 @@ export async function createCompanyEmployeeInPanel(
   });
 }
 
-/** Assert an employee is listed under Empresa → Equipo. */
+/** Assert an employee is listed under Empresa → Personal. */
 export async function expectEmployeeInCompanyPanel(
   page: Page,
   employeeName: string,
 ): Promise<void> {
-  await gotoCompanyEquipo(page);
+  await gotoCompanyPersonal(page);
   await expect(page.getByText(employeeName, { exact: true })).toBeVisible({
     timeout: 30_000,
   });
@@ -169,7 +166,7 @@ export async function expectEmployeeDetailsInPanel(
   page: Page,
   options: ExpectEmployeeDetailsOptions,
 ): Promise<void> {
-  await gotoCompanyEquipo(page);
+  await gotoCompanyPersonal(page);
   await openEmployeeEditRow(page, options.name);
 
   await expect(page.locator('#name')).toHaveValue(options.name);

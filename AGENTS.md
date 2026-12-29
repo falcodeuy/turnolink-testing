@@ -2,6 +2,10 @@
 
 Source of truth for agents in this repo. `CLAUDE.md` only points here.
 
+For local reviews, use `git diff` in this checkout (include uncommitted and
+untracked files). Do not search GitHub or read `.git` objects to rebuild the
+diff. This repo is private; uncommitted work is not on GitHub.
+
 ## Comments
 
 Do not add comments that only narrate what the code does.
@@ -109,6 +113,7 @@ Product detail lives in the **turnolink-e2e** toolkit skill (and its `references
   fixture `workerCompany`); owned rows via `e2e` fixture begin/end when used.
   Mutators (Horarios, multi, interval) prefer the worker company + restore.
 - **Panel-only journeys:** prefer fixture `loggedInProfessionalPage`.
+- **Video stays off** unless the user asks (`E2E_VIDEO=on`).
 - **Suite timeout is 180s** in `playwright.config.ts`.
 - **Workers:** `WORKERS` env drives `npm run seed` and journey/screen scripts
   (default 4). CI uses `WORKERS` or config default 2; shard with

@@ -1,6 +1,7 @@
 import { expect, test } from '../../fixtures/e2e';
 import { navigateToBookingPreview } from '../../src/booking';
 import { updateOnlineBookingSettingsInPanel } from '../../src/companyConfig';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 import { uniqueEmail, uniqueLabel, uniquePhone } from '../../src/unique';
 
 test.describe('@journey company config pending confirmation', () => {
@@ -8,7 +9,9 @@ test.describe('@journey company config pending confirmation', () => {
     createRecordedContext,
     loggedInProfessionalPage,
     localWrites: _localWrites,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     try {
       await updateOnlineBookingSettingsInPanel(loggedInProfessionalPage, {
         scheduleTypeLabel: 'Pendiente de confirmación',

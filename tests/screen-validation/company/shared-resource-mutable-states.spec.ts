@@ -153,7 +153,7 @@ test.describe('@screen professional shared resource mutable states', () => {
 
     await loggedInProfessionalPage
       .getByRole('button', {
-        name: 'Editar recurso compartido',
+        name: `Editar recurso compartido ${createdResource.name}`,
         exact: true,
       })
       .click();

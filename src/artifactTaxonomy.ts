@@ -160,6 +160,8 @@ export function classifyJourney(
     category: '01-reservas-publicas-y-panel',
     order: orderFor(specName, [
       'book-and-see-in-panel',
+      'appointment-rooms-booking',
+      'booking-discounts-checkout',
       'cancel-appointment',
       'client-after-booking',
       'multi-service-booking',

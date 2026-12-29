@@ -97,7 +97,7 @@ export async function loginProfessionalViaUi(
     page.getByRole('heading', { name: /inicia sesión/i }),
   ).toBeVisible();
 
-  await page.locator('#email').fill(credentials.email);
+  await page.locator('#identifier').fill(credentials.email);
   await page.locator('#password').fill(credentials.password);
 
   const submit = page.getByRole('button', { name: 'Ingresar' });

@@ -20,7 +20,7 @@ export async function expandSidebarGroup(
 }
 
 /**
- * Open Empresa → Equipo → Agregar nuevo (SelectInputs mount with empty values).
+ * Open Empresa → Personal → Agregar nuevo (SelectInputs mount with empty values).
  * Does not submit the form.
  */
 export async function openCompanyEmployeeCreateModal(
@@ -35,7 +35,7 @@ export async function openCompanyEmployeeCreateModal(
     timeout: 60_000,
   });
   const company = page.locator('[data-hydrated]');
-  const teamTab = company.getByRole('tab', { name: 'Equipo', exact: true });
+  const teamTab = company.getByRole('tab', { name: 'Personal', exact: true });
   await clickTabUntilReady(page, teamTab, async () => {
     if ((await teamTab.getAttribute('aria-selected')) !== 'true') return false;
     const onServicios = await page

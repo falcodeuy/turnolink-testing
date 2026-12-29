@@ -42,6 +42,7 @@ export async function openPublicServicesMidpoint(page: Page): Promise<void> {
 
 export async function openEmbedServicesMidpoint(page: Page): Promise<void> {
   assertNotProductionWriteContext('open embed services midpoint');
+  prepareE2eScenarioForSlug('package', e2eCompanySlug());
   await page.goto(`${apps.public()}/embed/${e2eCompanySlug()}/services`, {
     waitUntil: 'domcontentloaded',
   });
@@ -135,7 +136,7 @@ export async function openProfessionalLoginMidpoint(page: Page): Promise<void> {
   await page.goto(`${apps.professional()}/login`, {
     waitUntil: 'domcontentloaded',
   });
-  await expect(page.locator('#email')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('#identifier')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('#password')).toBeVisible();
 }
 

@@ -2,6 +2,7 @@ import { expect, test } from '../../fixtures/e2e';
 import { apps } from '../../src/apps';
 import { attachReactConsoleGuard } from '../../src/consoleGuard';
 import { dismissNonEssentialOverlays } from '../../src/overlays';
+import { prepareStudioFixtures } from '../../src/studio';
 
 const routes = [
   { path: '/portal/studio', heading: 'Membresías' },
@@ -21,6 +22,9 @@ test.describe('@screen professional route health', () => {
     }) => {
       const page = loggedInProfessionalPage;
       const consoleGuard = attachReactConsoleGuard(page);
+      if (route.path.startsWith('/portal/studio')) {
+        prepareStudioFixtures();
+      }
 
       await page.goto(`${apps.professional()}${route.path}`, {
         waitUntil: 'domcontentloaded',

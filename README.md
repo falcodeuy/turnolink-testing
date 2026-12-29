@@ -67,6 +67,9 @@ npm run test:screen
 | Scenario | Purpose |
 |----------|---------|
 | `onboarding` | User at step 0 (skips email verify). Distinct `--email` per parallel spec. |
+| `appointment` | Single public service, no rooms, discounts off. |
+| `appointment-rooms` | Rooms with/without photo and description, 2 pros, shared resource, promo. |
+| `booking-discounts` | Multi-select, volume tier, promo, shared resource. |
 | `studio` / `package` | Pass `--slug` matching the worker company. |
 
 Guards: blocked when `DJANGO_ENV=production` unless `E2E_TOOLS_ENABLED=true`.
@@ -98,7 +101,7 @@ npm run test:auth
 npm run test:journeys
 ```
 
-Videos default to on (`E2E_VIDEO=on`). Open report: `npm run report`.
+Videos stay off unless requested (`E2E_VIDEO=on`). Open report: `npm run report`.
 
 ## npm scripts
 

@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/e2e';
 import { listPublicAvailabilitySlots } from '../../src/booking';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 import {
   openBookingPreviewEmptyFormMidpoint,
   openPublicDropInEmployeesMidpoint,
@@ -45,7 +46,9 @@ test.describe('@screen public action footer clearance', () => {
   test('appointment availability keeps its last slot unobscured', async ({
     recordedPage: page,
     seededCompany: _seededCompany,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     await listPublicAvailabilitySlots(page);
 
     await expectContentAboveActionFooter(

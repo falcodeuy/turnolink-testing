@@ -5,15 +5,15 @@ export type VideoMode = 'on' | 'off' | 'retain-on-failure';
 export function videoModeFromEnv(
   value = process.env.E2E_VIDEO,
 ): VideoMode {
-  switch ((value ?? 'on').trim().toLowerCase()) {
-    case 'off':
-      return 'off';
+  switch ((value ?? 'off').trim().toLowerCase()) {
+    case 'on':
+      return 'on';
     case 'retain-on-failure':
     case 'failure':
       return 'retain-on-failure';
-    case 'on':
+    case 'off':
     default:
-      return 'on';
+      return 'off';
   }
 }
 

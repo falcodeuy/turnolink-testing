@@ -47,8 +47,6 @@ export default defineConfig({
     launchOptions: chromiumExecutablePath
       ? { executablePath: chromiumExecutablePath }
       : undefined,
-    // Keep videos for passed tests too (review journeys locally).
-    // Override with E2E_VIDEO=retain-on-failure|off if artifacts get large.
     video: videoModeFromEnv(),
   },
   projects: [

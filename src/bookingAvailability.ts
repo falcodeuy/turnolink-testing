@@ -20,14 +20,20 @@ export async function listPublicAvailabilitySlots(
   });
   await dismissNextjsPortalIfPresent(page);
 
-  await expect(page.getByText(variantName, { exact: true })).toBeVisible({
-    timeout: 60_000,
-  });
-  const serviceCard = page
+  const catalogCard = page
     .getByRole('button')
     .filter({ has: page.getByText(variantName, { exact: true }) })
     .first();
-  await reachAppointmentAvailability(page, serviceCard);
+  await expect(
+    catalogCard
+      .or(
+        page.getByRole('heading', {
+          name: /Disponibilidad|Elegí tu sala|¿Con quién te vas a atender\?/,
+        }),
+      )
+      .first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await reachAppointmentAvailability(page, catalogCard);
   await dismissNextjsPortalIfPresent(page);
   await expect(
     page.getByRole('heading', { name: /disponibilidad/i }),
@@ -61,15 +67,20 @@ export async function expectPublicSlotAvailability(
   });
   await dismissNextjsPortalIfPresent(page);
 
-  const variantName = page.getByText('30 min', { exact: true });
-  await expect(variantName).toBeVisible({
-    timeout: 60_000,
-  });
-  const serviceCard = page
+  const catalogCard = page
     .getByRole('button')
-    .filter({ has: variantName })
+    .filter({ has: page.getByText('30 min', { exact: true }) })
     .first();
-  await reachAppointmentAvailability(page, serviceCard);
+  await expect(
+    catalogCard
+      .or(
+        page.getByRole('heading', {
+          name: /Disponibilidad|Elegí tu sala|¿Con quién te vas a atender\?/,
+        }),
+      )
+      .first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await reachAppointmentAvailability(page, catalogCard);
   await dismissNextjsPortalIfPresent(page);
   await expect(page.getByText('No disponible')).toBeVisible({
     timeout: 60_000,
@@ -140,6 +151,29 @@ async function clickCalendarDay(
   });
 }
 
+async function waitForCalendarMonth(page: Page): Promise<void> {
+  await expect(
+    page.getByLabel(/^Día \d+ (no )?disponible$/).first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect
+    .poll(
+      async () => {
+        const available = await page
+          .getByRole('button', { name: /^Día \d+ disponible$/ })
+          .first()
+          .isVisible()
+          .catch(() => false);
+        const empty = await page
+          .getByText('No hay fechas disponibles este mes')
+          .isVisible()
+          .catch(() => false);
+        return available || empty;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+}
+
 export async function selectFirstAvailableDay(page: Page): Promise<number> {
   await dismissNextjsPortalIfPresent(page);
 
@@ -147,11 +181,12 @@ export async function selectFirstAvailableDay(page: Page): Promise<number> {
     name: /^Día \d+ disponible$/,
   });
 
-  if ((await availableDay.count()) === 0) {
+  await waitForCalendarMonth(page);
+  if (!(await availableDay.first().isVisible().catch(() => false))) {
     await page.getByRole('button', { name: 'Mes siguiente' }).click();
+    await waitForCalendarMonth(page);
+    await expect(availableDay.first()).toBeVisible({ timeout: 60_000 });
   }
-
-  await expect(availableDay.first()).toBeVisible({ timeout: 60_000 });
 
   const todayDay = new Date().getDate();
   let selectable = await listAvailableDayNumbers(page);

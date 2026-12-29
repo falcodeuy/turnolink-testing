@@ -9,6 +9,7 @@ import { clickTabUntilReady } from './tabs';
 
 export type ConfigurationTab =
   | 'Datos básicos'
+  | 'Personalización'
   | 'Reservas Online'
   | 'Horarios'
   | 'Medios de Pago';
@@ -23,9 +24,14 @@ async function configurationTabReady(
         .locator('#companyName')
         .isVisible()
         .catch(() => false);
+    case 'Personalización':
+      return page
+        .locator('[data-form-initialized="true"] #space_selection_title')
+        .isVisible()
+        .catch(() => false);
     case 'Reservas Online':
       return page
-        .locator('[data-form-initialized="true"]')
+        .locator('[data-form-initialized="true"] #termsAndConditions')
         .isVisible()
         .catch(() => false);
     case 'Horarios':

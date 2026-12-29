@@ -1,13 +1,16 @@
 import { expect, test } from '../../fixtures/e2e';
 import { listPublicAvailabilitySlots } from '../../src/booking';
 import { updateOnlineBookingSettingsInPanel } from '../../src/companyConfig';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 
 test.describe('@journey company config interval slots', () => {
   test('Reservas Online intervalo → grilla pública de horarios → restaura 30m', async ({
     createRecordedContext,
     loggedInProfessionalPage,
     localWrites: _localWrites,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     try {
       await updateOnlineBookingSettingsInPanel(loggedInProfessionalPage, {
         intervalLabel: '1h',

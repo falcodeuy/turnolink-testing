@@ -7,6 +7,10 @@ import { dismissNextjsPortalIfPresent } from '../../../src/overlays';
 import { openPublicServicesMidpoint } from '../../../src/screenMidpoints';
 
 test.describe('@screen public booking discounts', () => {
+  test.afterEach(({ workerCompany }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
+  });
+
   test('volume nudge progresses then applies for two eligible services', async ({
     recordedPage: page,
     localWrites: _localWrites,

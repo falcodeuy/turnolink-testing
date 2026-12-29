@@ -35,7 +35,10 @@ const initialBranch: Branch = {
 };
 
 function branchCard(page: Page, name: string) {
-  return page.getByText(name, { exact: true }).locator('..').locator('..');
+  return page.getByRole('button', {
+    name: `Editar sucursal ${name}`,
+    exact: true,
+  });
 }
 
 function updatedBranch(
@@ -67,7 +70,7 @@ test.describe('@screen professional branch mutable states', () => {
     await openCompanyScreen(loggedInProfessionalPage);
     await selectCompanyTab(loggedInProfessionalPage, 'Sucursales');
     await branchCard(loggedInProfessionalPage, initialBranch.name)
-      .getByRole('button', { name: 'Editar sucursal', exact: true })
+      .getByText(initialBranch.name, { exact: true })
       .click();
 
     await expect(

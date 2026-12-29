@@ -15,11 +15,26 @@ export type PublicConfirmationKind =
   | 'direct_confirmation'
   | 'pending_at_studio';
 
+const catalogOrFunnelHeading = (variantName: string) =>
+  new RegExp(
+    `^(?:${variantName}|Disponibilidad|Elegí tu sala|¿Con quién te vas a atender\\?)$`,
+  );
+
 export async function navigateToBookingPreview(
   page: Page,
   input: Pick<
     PublicBookingInput,
-    'variantName' | 'variantNames' | 'embed'
+    | 'variantName'
+    | 'variantNames'
+    | 'embed'
+    | 'employeeName'
+    | 'spaceName'
+    | 'promoCode'
+    | 'expectVolumeDiscount'
+    | 'expectNoVolumeDiscount'
+    | 'expectSpaceName'
+    | 'assertRoomCards'
+    | 'expectPayableTotal'
   > = {},
 ): Promise<PublicBookingResult> {
   assertNotProductionWriteContext('open public booking preview');
@@ -35,6 +50,36 @@ export async function navigateToBookingPreview(
   });
   await dismissNextjsPortalIfPresent(page);
 
+  const funnelUrl = /\/services\/(?:employees|spaces|availability)\/?$/;
+  if (variants.length === 1) {
+    await expect(
+      page
+        .getByText(variants[0], { exact: true })
+        .or(
+          page.getByRole('heading', {
+            name: catalogOrFunnelHeading(variants[0]),
+          }),
+        )
+        .first(),
+    ).toBeVisible({ timeout: 60_000 });
+    await expect
+      .poll(
+        async () => {
+          if (funnelUrl.test(new URL(page.url()).pathname)) {
+            return 'funnel';
+          }
+          return (await page
+            .getByRole('searchbox', { name: 'Buscar servicio' })
+            .isVisible()
+            .catch(() => false))
+            ? 'catalog'
+            : '';
+        },
+        { timeout: 60_000 },
+      )
+      .not.toBe('');
+  }
+
   const variantCards = variants.map((variantName) =>
     page
       .getByRole('button', {
@@ -44,18 +89,23 @@ export async function navigateToBookingPreview(
       .first(),
   );
 
-  for (const variant of variantCards) {
-    await expect(variant).toBeVisible({ timeout: 60_000 });
-    await expect(variant).toBeEnabled({ timeout: 60_000 });
-    if (variants.length > 1) {
-      await dismissNextjsPortalIfPresent(page);
-      await variant.click();
+  if (!funnelUrl.test(new URL(page.url()).pathname)) {
+    for (const variant of variantCards) {
+      await expect(variant).toBeVisible({ timeout: 60_000 });
+      await expect(variant).toBeEnabled({ timeout: 60_000 });
+      if (variants.length > 1) {
+        await dismissNextjsPortalIfPresent(page);
+        await variant.click();
+      }
     }
   }
 
   await reachAppointmentAvailability(
     page,
-    variants.length === 1 ? variantCards[0] : undefined,
+    variants.length === 1 && !funnelUrl.test(new URL(page.url()).pathname)
+      ? variantCards[0]
+      : undefined,
+    input,
   );
 
   await expect(
@@ -93,6 +143,36 @@ export async function navigateToBookingPreview(
   await expect(page.getByText(/ha ocurrido un error/i)).toHaveCount(0);
   await expect(page).toHaveURL(/\/services\/preview\/?$/, { timeout: 60_000 });
   await expect(page.getByRole('heading', { name: /tus datos/i })).toBeVisible();
+
+  if (input.expectSpaceName) {
+    await expect(
+      page.getByText(input.expectSpaceName, { exact: true }),
+    ).toBeVisible();
+  }
+  if (input.expectVolumeDiscount) {
+    await expect(
+      page.getByText(/descuento por varios servicios/i),
+    ).toBeVisible({ timeout: 30_000 });
+  }
+  if (input.expectNoVolumeDiscount) {
+    await expect(page.getByText(/descuento por varios servicios/i)).toHaveCount(0);
+  }
+  if (input.promoCode) {
+    const codeInput = page.getByPlaceholder('Ingresalo aquí');
+    await expect(codeInput).toBeVisible();
+    await codeInput.fill(input.promoCode);
+    await page.getByRole('button', { name: 'Aplicar', exact: true }).click();
+    await expect(
+      page.getByText(
+        new RegExp(`Descuento aplicado:\\s*${input.promoCode}`, 'i'),
+      ),
+    ).toBeVisible({ timeout: 30_000 });
+  }
+  if (input.expectPayableTotal != null) {
+    await expect(
+      page.getByText(new RegExp(`\\$\\s*${input.expectPayableTotal}\\b`)).first(),
+    ).toBeVisible();
+  }
 
   return { slotLabel, dayNumber };
 }

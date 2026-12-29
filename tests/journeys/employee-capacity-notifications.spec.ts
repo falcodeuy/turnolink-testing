@@ -7,6 +7,7 @@ import {
   createCompanyEmployeeInPanel,
   expectEmployeeInCompanyPanel,
 } from '../../src/employees';
+import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
 import { uniqueEmail, uniqueLabel, uniquePhone } from '../../src/unique';
 
 test.describe('@journey employee capacity and notifications', () => {
@@ -15,7 +16,9 @@ test.describe('@journey employee capacity and notifications', () => {
     localWrites: _localWrites,
     seededProfessional: _seededProfessional,
     seededCompany: _seededCompany,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     const employeeName = uniqueLabel('E2E Aforo');
     const employeeEmail = uniqueEmail('e2e.aforo', 'turnolink.local');
 

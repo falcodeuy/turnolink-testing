@@ -7,7 +7,7 @@ import {
 import { uniqueEmail, uniqueLabel } from '../../src/unique';
 
 test.describe('@journey create company employee', () => {
-  test('Empresa → Equipo → crear Manager → lista + detalle', async ({
+  test('Empresa → Personal → crear Manager → lista + detalle', async ({
     loggedInProfessionalPage,
     localWrites: _localWrites,
   }) => {

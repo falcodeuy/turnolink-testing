@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from '../../../fixtures/e2e';
 import { apps } from '../../../src/apps';
 import { bookAppointmentOnPublicWeb } from '../../../src/booking';
+import { prepareE2eScenarioForSlug } from '../../../src/djangoManage';
 import { loginProfessionalViaApi } from '../../../src/professionalAuth';
 import { prepareStudioFixtures } from '../../../src/studio';
 import { uniqueEmail, uniqueLabel, uniquePhone } from '../../../src/unique';
@@ -154,7 +155,9 @@ test.describe('@screen Calendar residual states', () => {
     loggedInProfessionalPage,
     seededCompany: _seededCompany,
     seededProfessional: _seededProfessional,
+    workerCompany,
   }) => {
+    prepareE2eScenarioForSlug('appointment', workerCompany.slug);
     const clientName = uniqueLabel('Calendar Client');
     e2e.trackName(clientName);
 
@@ -197,7 +200,8 @@ test.describe('@screen Calendar residual states', () => {
     ).not.toHaveText('');
     await expect(
       dialog.getByRole('combobox', { name: 'Profesional asignado' }),
-    ).not.toHaveText('');
+      'field is hidden when only one professional offers the service',
+    ).toHaveCount(0);
     await expect(
       dialog.getByRole('textbox', { name: 'Fecha' }),
     ).not.toHaveValue('');

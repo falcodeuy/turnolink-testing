@@ -16,23 +16,22 @@ export type CompanyBasicData = {
   website?: string;
   instagramUrl?: string;
   showEmployeeSelection?: boolean;
+  showSpaceSelection?: boolean;
   primaryColor?: string;
 };
 
-async function setEmployeeSelectionToggle(
+async function setNamedToggle(
   page: Page,
-  showEmployeeSelection: boolean,
+  name: RegExp,
+  enabled: boolean,
 ): Promise<void> {
-  await gotoConfiguration(page, 'Reservas Online');
-  const toggle = page.getByRole('checkbox', {
-    name: /Selección de empleados/i,
-  });
+  const toggle = page.getByRole('checkbox', { name });
   await expect(toggle).toBeVisible({ timeout: 30_000 });
   const checked = await toggle.isChecked();
-  if (checked !== showEmployeeSelection) {
+  if (checked !== enabled) {
     await toggle.click();
   }
-  await expect(toggle).toBeChecked({ checked: showEmployeeSelection });
+  await expect(toggle).toBeChecked({ checked: enabled });
 }
 
 export async function updateCompanyBasicDataInPanel(
@@ -46,8 +45,7 @@ export async function updateCompanyBasicDataInPanel(
   const hasBasicFields =
     data.description !== undefined ||
     data.website !== undefined ||
-    data.instagramUrl !== undefined ||
-    data.primaryColor !== undefined;
+    data.instagramUrl !== undefined;
 
   if (hasBasicFields) {
     await gotoConfiguration(page, 'Datos básicos');
@@ -65,20 +63,11 @@ export async function updateCompanyBasicDataInPanel(
     if (data.instagramUrl !== undefined) {
       await fillControlledField(page, 'instagramUrl', data.instagramUrl);
     }
-    if (data.primaryColor !== undefined) {
-      const colorField = page.getByRole('textbox', { name: 'Color de marca' });
-      await expect(colorField).toBeVisible({ timeout: 30_000 });
-      await colorField.click();
-      await colorField.fill('');
-      await colorField.pressSequentially(data.primaryColor, { delay: 10 });
-      await expect(colorField).toHaveValue(data.primaryColor);
-    }
 
     const bodyIncludes = [
       data.description,
       data.website,
       data.instagramUrl,
-      data.primaryColor,
     ].filter((value): value is string => Boolean(value));
 
     await saveCompanyPatch(page, bodyIncludes);
@@ -94,19 +83,49 @@ export async function updateCompanyBasicDataInPanel(
     if (data.instagramUrl !== undefined) {
       await expect(page.locator('#instagramUrl')).toHaveValue(data.instagramUrl);
     }
-    if (data.primaryColor !== undefined) {
-      await expect(
-        page.getByRole('textbox', { name: 'Color de marca' }),
-      ).toHaveValue(data.primaryColor);
-    }
   }
 
-  if (data.showEmployeeSelection !== undefined) {
-    await setEmployeeSelectionToggle(page, data.showEmployeeSelection);
+  if (data.primaryColor !== undefined) {
+    await gotoConfiguration(page, 'Personalización');
+    const colorField = page.getByRole('textbox', { name: 'Color de marca' });
+    await colorField.click();
+    await colorField.fill('');
+    await colorField.pressSequentially(data.primaryColor, { delay: 10 });
+    await expect(colorField).toHaveValue(data.primaryColor);
+    await saveCompanyPatch(page, data.primaryColor ? [data.primaryColor] : []);
+    await expect(colorField).toHaveValue(data.primaryColor);
+  }
+
+  if (
+    data.showEmployeeSelection !== undefined ||
+    data.showSpaceSelection !== undefined
+  ) {
+    await gotoConfiguration(page, 'Reservas Online');
+    if (data.showEmployeeSelection !== undefined) {
+      await setNamedToggle(
+        page,
+        /Selección de empleados/i,
+        data.showEmployeeSelection,
+      );
+    }
+    if (data.showSpaceSelection !== undefined) {
+      await setNamedToggle(
+        page,
+        /Selección de sala/i,
+        data.showSpaceSelection,
+      );
+    }
     await saveCompanyPatch(page);
-    await expect(
-      page.getByRole('checkbox', { name: /Selección de empleados/i }),
-    ).toBeChecked({ checked: data.showEmployeeSelection });
+    if (data.showEmployeeSelection !== undefined) {
+      await expect(
+        page.getByRole('checkbox', { name: /Selección de empleados/i }),
+      ).toBeChecked({ checked: data.showEmployeeSelection });
+    }
+    if (data.showSpaceSelection !== undefined) {
+      await expect(
+        page.getByRole('checkbox', { name: /Selección de sala/i }),
+      ).toBeChecked({ checked: data.showSpaceSelection });
+    }
   }
 }
 
@@ -117,8 +136,7 @@ export async function expectCompanyBasicDataInPanel(
   const hasBasicFields =
     data.description !== undefined ||
     data.website !== undefined ||
-    data.instagramUrl !== undefined ||
-    data.primaryColor !== undefined;
+    data.instagramUrl !== undefined;
 
   if (hasBasicFields) {
     await gotoConfiguration(page, 'Datos básicos');
@@ -137,18 +155,30 @@ export async function expectCompanyBasicDataInPanel(
     if (data.instagramUrl !== undefined) {
       await expect(page.locator('#instagramUrl')).toHaveValue(data.instagramUrl);
     }
-    if (data.primaryColor !== undefined) {
-      await expect(
-        page.getByRole('textbox', { name: 'Color de marca' }),
-      ).toHaveValue(data.primaryColor);
-    }
   }
 
-  if (data.showEmployeeSelection !== undefined) {
-    await gotoConfiguration(page, 'Reservas Online');
+  if (data.primaryColor !== undefined) {
+    await gotoConfiguration(page, 'Personalización');
     await expect(
-      page.getByRole('checkbox', { name: /Selección de empleados/i }),
-    ).toBeChecked({ checked: data.showEmployeeSelection });
+      page.getByRole('textbox', { name: 'Color de marca' }),
+    ).toHaveValue(data.primaryColor);
+  }
+
+  if (
+    data.showEmployeeSelection !== undefined ||
+    data.showSpaceSelection !== undefined
+  ) {
+    await gotoConfiguration(page, 'Reservas Online');
+    if (data.showEmployeeSelection !== undefined) {
+      await expect(
+        page.getByRole('checkbox', { name: /Selección de empleados/i }),
+      ).toBeChecked({ checked: data.showEmployeeSelection });
+    }
+    if (data.showSpaceSelection !== undefined) {
+      await expect(
+        page.getByRole('checkbox', { name: /Selección de sala/i }),
+      ).toBeChecked({ checked: data.showSpaceSelection });
+    }
   }
 }
 
