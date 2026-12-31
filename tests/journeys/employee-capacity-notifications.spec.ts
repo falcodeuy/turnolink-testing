@@ -5,6 +5,7 @@ import {
 } from '../../src/booking';
 import {
   createCompanyEmployeeInPanel,
+  expectEmployeeDetailsInPanel,
   expectEmployeeInCompanyPanel,
 } from '../../src/employees';
 import { prepareE2eScenarioForSlug } from '../../src/djangoManage';
@@ -35,6 +36,11 @@ test.describe('@journey employee capacity and notifications', () => {
       notifyWhatsApp: false,
     });
     await expectEmployeeInCompanyPanel(panelPage, employeeName);
+    await expectEmployeeDetailsInPanel(panelPage, {
+      name: employeeName,
+      notifyEmail: false,
+      notifyWhatsApp: false,
+    });
 
     // Seeded owner capacity defaults to 1 — one booking fills that slot.
     const clientName = uniqueLabel('E2E CapSlot');

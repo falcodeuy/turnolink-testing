@@ -30,6 +30,7 @@ const SCREEN_COMPANY_ORDER = [
   'datos-basicos-fields',
   'reservas-online-fields',
   'brand-color-field',
+  'messages-fields',
 ] as const;
 
 const COMPANY_JOURNEY_ORDER = [
@@ -44,6 +45,7 @@ const COMPANY_JOURNEY_ORDER = [
   'company-config-cancelation-window',
   'company-config-terms-public',
   'company-config-pending-confirmation',
+  'company-config-messages',
   'employee-capacity-notifications',
 ] as const;
 

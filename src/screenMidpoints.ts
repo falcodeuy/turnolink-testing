@@ -9,6 +9,7 @@ import {
 } from './booking';
 import { gotoConfiguration } from './companyConfig';
 import { prepareE2eScenarioForSlug } from './djangoManage';
+import { gotoMessages } from './messagesConfig';
 import { dismissNextjsPortalIfPresent } from './overlays';
 import { loginProfessionalViaApi } from './professionalAuth';
 import { assertNotProductionWriteContext } from './safety';
@@ -18,6 +19,12 @@ export async function openDatosBasicosMidpoint(page: Page): Promise<void> {
   assertNotProductionWriteContext('open configuration midpoint');
   await loginProfessionalViaApi(page);
   await gotoConfiguration(page, 'Datos básicos');
+}
+
+/** Professional Configuración → Mensajes (no mutations). */
+export async function openMessagesMidpoint(page: Page): Promise<void> {
+  assertNotProductionWriteContext('open messages midpoint');
+  await gotoMessages(page);
 }
 
 /** Alias used by some screen specs. */

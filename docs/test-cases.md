@@ -36,7 +36,7 @@ armes el producto cartesiano. Cada spec corre en **Desktop Chrome** y
 | Descuentos checkout    | Volumen+promo, volumen solo, volumen off → book |
 | Cuponera               | Package multi-sesión → confirmación           |
 | Paquete exclusivo      | `@screen` replace regulares + block tras Atrás (`package-exclusive-cart`) |
-| Capacidad empleado     | Owner capacity-1: slot se llena               |
+| Capacidad empleado     | Owner capacity-1: slot se llena; flags email/WhatsApp del empleado persisten |
 
 ### Configuración (panel → efecto)
 
@@ -53,6 +53,7 @@ armes el producto cartesiano. Cada spec corre en **Desktop Chrome** y
 | Selección empleados      | Toggle on; con 1 pro en servicio → `/availability` (sin `/employees`)  |
 | Selección de sala        | Cubierto en journey salas + pickers (on) y pickers apagados (off)      |
 | Multi-servicio           | Ya cubierto en journey multi-servicio                                  |
+| Mensajes                 | Canales, recordatorios 6/12/24/48/72/Apagados, preview omite líneas ocultas y persiste flags (`@screen` + journey, restaura) |
 
 ### Empresa (CRUD)
 
@@ -108,7 +109,7 @@ armes el producto cartesiano. Cada spec corre en **Desktop Chrome** y
 - **Salud React:** Studio, Calendario y Empresa sin hydration mismatch,
   selectores Redux inestables, inputs inválidos ni errores de nesting.
 - **Configuración y auth:** login, Datos básicos, color de marca, Reservas
-  Online y lifecycle de leases.
+  Online, Mensajes y lifecycle de leases.
 
 ### Auth / smoke / producción
 
@@ -218,7 +219,7 @@ Reglas: `docs/booking-discounts.md`. Matemática y stacking: pytest. Nudge: unit
 | Color de marca en botones públicos | Theme/cache; panel `@screen` sí |
 | Cancelación cliente vs `max_cancellation_time` | Preferir journey corto o API |
 | Medios de pago / MP | `@integration` |
-| Recordatorios / WhatsApp | Entrega externa |
+| Recordatorios / WhatsApp | Entrega externa; flags de Mensajes y empleado sí están en E2E |
 | Calendar Google write/sync real | Integración externa; read-only sí |
 | Waitlist promote | Después de factory cupo lleno |
 | Panel Descuentos (CRUD tiers / excluidos) | Activar/ver cubierto; alta/edición de tramos no |
